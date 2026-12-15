@@ -333,11 +333,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const cdMins = document.getElementById('cdMins');
   const cdSecs = document.getElementById('cdSecs');
   
-  const targetWeddingDate = new Date('October 24, 2026 17:00:00').getTime();
+  // Wedding date — set when details are entered (no sample date by default)
+  const targetWeddingDate = null;
 
   function updateCountdown() {
     if (!cdDays || !cdHours || !cdMins || !cdSecs) return;
     
+    if (!targetWeddingDate) {
+      cdDays.innerText = '00';
+      cdHours.innerText = '00';
+      cdMins.innerText = '00';
+      cdSecs.innerText = '00';
+      return;
+    }
+
     const now = new Date().getTime();
     const distance = targetWeddingDate - now;
     
@@ -633,7 +642,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const details = encodeURIComponent(`Join us to celebrate the wedding of ${groom} and ${bride} at ${venue}.`);
     const loc = encodeURIComponent(`${venue}, ${location}`);
 
-    const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${loc}&dates=20261024T170000Z/20261024T230000Z`;
+    // Build dates from the entered day/month/year when available
+    const day = document.getElementById('displayDateNum').innerText.trim();
+    const month = document.getElementById('displayMonth').innerText.trim();
+    const year = document.getElementById('displayYear').innerText.trim();
+    const monthIndex = new Date(`${month} 1, 2000`).getMonth();
+    const dateOk = day && year && !Number.isNaN(monthIndex);
+
+    const googleCalendarUrl = dateOk
+      ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${loc}&dates=${year}${String(monthIndex + 1).padStart(2, '0')}${String(day).padStart(2, '0')}T170000Z/${year}${String(monthIndex + 1).padStart(2, '0')}${String(day).padStart(2, '0')}T230000Z`
+      : `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${loc}`;
 
     window.open(googleCalendarUrl, '_blank', 'noopener,noreferrer');
   });

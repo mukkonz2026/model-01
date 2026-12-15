@@ -1,5 +1,5 @@
-// InviteStory Service Worker - Instant Asset Caching Engine
-const CACHE_NAME = 'invitestory-v1';
+// Lovellet Service Worker - Instant Asset Caching Engine
+const CACHE_NAME = 'lovellet-v1';
 
 const PRECACHE_ASSETS = [
   '/',
